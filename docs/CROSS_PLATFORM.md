@@ -1,0 +1,115 @@
+# Cross-Platform Guide (Linux / macOS / Windows)
+
+## Default Paths by OS
+
+| Component | Linux | macOS | Windows |
+|---|---|---|---|
+| Config Vault | `~/.config/kira-antigravity/config.json` | `~/Library/Application Support/kira-antigravity/config.json` | `%AppData%\kira-antigravity\config.json` |
+| Telemetry Store | `~/.config/kira-antigravity/data/metrics.json` | `~/Library/Application Support/kira-antigravity/data/metrics.json` | `%AppData%\kira-antigravity\data\metrics.json` |
+| Antigravity CLI Settings | `~/.gemini/antigravity-cli/settings.json` | `~/.gemini/antigravity-cli/settings.json` | `%USERPROFILE%\.gemini\antigravity-cli\settings.json` |
+| Antigravity Plugin | `~/.gemini/config/plugins/kira-antigravity` | `~/.gemini/config/plugins/kira-antigravity` | `%USERPROFILE%\.gemini\config\plugins\kira-antigravity` |
+| Background Service | `~/.config/systemd/user/kira-antigravity.service` | `~/Library/LaunchAgents/vn.kiraai.antigravity.plist` | `%AppData%\Microsoft\Windows\Start Menu\Programs\Startup\kira-antigravity.vbs` |
+| Desktop Hook / Launcher | `~/.config/kira-antigravity/env.sh` + Shell RC | `~/Library/Application Support/kira-antigravity/env.sh` + Shell RC | `%AppData%\kira-antigravity\launch-antigravity.cmd` |
+
+> Set `KIRA_AG_CONFIG_DIR` to override the config & telemetry directory on any OS.
+
+---
+
+## Linux
+
+1. **Install binary:**
+   ```bash
+   make install-local
+   ```
+   Ensure `~/.local/bin` is in your `PATH`.
+2. **Install background daemon & plugin:**
+   ```bash
+   kira-antigravity install
+   kira-antigravity install-plugin
+   ```
+   Then open **Kira Studio** in Antigravity (or run `kira-antigravity key <api-key> --sync`) to connect your Kira AI models.
+3. **Inspect service & logs:**
+   ```bash
+   systemctl --user status kira-antigravity.service
+   journalctl --user -u kira-antigravity.service -n 50 --no-pager
+   ```
+
+---
+
+## macOS (Apple Silicon & Intel)
+
+> **Installer note:** the released `get.sh` installers up to v1.4.0 aborted silently on stock macOS (missing `sha256sum` under `pipefail`, before the `shasum` fallback). Current releases fall back to `shasum -a 256` and fail closed with a clear message when no hasher exists at all, so the one-liner works on stock macOS. The source build below stays a valid alternative. Common failure modes and read-only diagnostics: [TROUBLESHOOTING_MACOS.md](TROUBLESHOOTING_MACOS.md).
+
+1. **Build & install binary:**
+   ```bash
+   go build -trimpath -ldflags="-s -w" -o kira-antigravity ./cmd/kira-antigravity
+   mkdir -p ~/.local/bin
+   install -m 755 kira-antigravity ~/.local/bin/kira-antigravity
+   ```
+   `~/.local/bin` is **not** in the default macOS `PATH`. Add it permanently (zsh is the default shell):
+   ```bash
+   echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
+   ```
+   With a custom `$ZDOTDIR`, use `"${ZDOTDIR:-$HOME}/.zshrc"` instead of `~/.zshrc`.
+2. **Install LaunchAgent & plugin:**
+   ```bash
+   kira-antigravity install
+   kira-antigravity install-plugin
+   ```
+   - `kira-antigravity install` writes `~/Library/LaunchAgents/vn.kiraai.antigravity.plist` (XML-escaped for special characters in paths, written atomically) and loads it via `launchctl bootstrap` (with `launchctl load` fallback).
+   - Gateway logs are written to `~/Library/Logs/kira-antigravity.log`. The file is **not rotated**, and `KeepAlive` respawns a failing binary every ≥10 s — check its size if the gateway seems to restart repeatedly ([troubleshooting](TROUBLESHOOTING_MACOS.md)).
+3. **Zsh / `$ZDOTDIR` handling:**
+   - `sync-antigravity` honors `$ZDOTDIR` when set, backs up existing RC files to `.kira-antigravity.bak`, writes atomically while preserving file permissions, and restores `KIRA_AG_ORIG_*` variables in child terminals.
+   - The hook lives in `$ZDOTDIR/.zlogin` (login shells) and `$ZDOTDIR/.zshrc` (interactive shells), falling back to `$HOME` when `$ZDOTDIR` is unset.
+   - **Known limitation — non-interactive children:** a plain `zsh -c '…'` (or any non-login, non-interactive shell an IDE/task runner spawns) reads neither `.zlogin` nor `.zshrc`, so it does **not** run the scrub. If such a process is spawned from an environment that already carries the injected variables, it keeps them. Interactive terminals inside Antigravity are scrubbed; for scripted children, rely on the `JETSKI_MCP_ENV_RESTORE_PREFIX` / `JETSKI_MCP_ENV_RESTORE_VARS` hints (consumed by the Antigravity MCP launcher) or unset `CLOUD_CODE_URL` / `GOOGLE_GEMINI_BASE_URL` / `AICODE_ENDPOINT_URL` / `GEMINI_API_KEY` explicitly in the script. A `.zshenv` hook would cover every zsh but runs in *all* shells (including `scp`/`rsync` non-interactive sessions), so it is deliberately not installed.
+   - **After upgrading kira-antigravity**, re-run `kira-antigravity install` (or `kira-antigravity sync-antigravity`): both regenerate `env.sh` from the new binary. A running gateway keeps serving with the previously generated hook until then — e.g. hooks generated by v1.4.0 lack the Antigravity IDE 2.9 (`VSCODE_RESOLVING_ENVIRONMENT`) routing added afterwards.
+4. **Local TLS & the Keychain / PEM trust split:**
+   - The gateway serves plain HTTP **and** TLS on the same loopback port (first-byte sniff in `internal/server/tls.go`). TLS uses a generated ECDSA P-256 local CA (10 years) and a `127.0.0.1` / `::1` / `localhost` leaf (825 days) under `~/Library/Application Support/kira-antigravity/certs/` (dir `0700`, keys `0600`). The local CA is **not** added to your Keychain.
+   - `ca-bundle.pem` = the system PEM bundle (`/etc/ssl/cert.pem`) + the local CA. The shell hook exports `SSL_CERT_FILE` pointing at it for PEM-consuming clients (Go gRPC, curl-with-OpenSSL, Python).
+   - **macOS has two independent trust stores.** Security.framework clients (Safari, Chromium-based apps) use the Keychain and ignore `SSL_CERT_FILE`; PEM consumers use only the bundle. `/etc/ssl/cert.pem` is a static snapshot that does not track Keychain: corporate/custom CAs added to the Keychain (e.g. by MDM or a TLS-intercepting proxy) are **invisible** to `SSL_CERT_FILE` consumers, and some Apple-managed roots (ISRG Root X2, newer Sectigo/GlobalSign roots, Apple roots) exist only in the Keychain.
+   - If a provider endpoint fails verification only while the hook is active, append the missing CA to the bundle (export just the CA by name with `-c`, rather than every certificate):
+     ```bash
+     security find-certificate -a -p -c "Your Corporate Root CA" /Library/Keychains/System.keychain >> \
+       "$HOME/Library/Application Support/kira-antigravity/certs/ca-bundle.pem"
+     ```
+     Caveats: appending a certificate trusts it for `SSL_CERT_FILE` consumers even if it is explicitly distrusted in Keychain Access — only append CAs you actually trust; and `kira-antigravity install` rebuilds the bundle from `/etc/ssl/cert.pem` + local CA, so re-append after reinstalling.
+   - `kira-antigravity doctor` reports the divergence read-only under `[Trust Store]` / `trustStore` in `--json` (macOS only; informational, never affects the exit code).
+5. **Doctor checks the LaunchAgent on macOS:**
+   - `kira-antigravity doctor --json` inspects `~/Library/LaunchAgents/vn.kiraai.antigravity.plist` and the loaded launchd job, and reports it in the `[LaunchAgent]` section (`launchd` key in `--json`): plist presence and `plutil -lint` validity, job state, PID, last exit code, run count, and log size.
+   - The inspection is **read-only and informational**: it never changes the doctor exit code, and it does not run on Linux or Windows. For deeper drill-down use `launchctl print gui/$(id -u)/vn.kiraai.antigravity`, `launchctl list vn.kiraai.antigravity`, and `plutil -lint` directly ([troubleshooting](TROUBLESHOOTING_MACOS.md)).
+
+---
+
+## Windows
+
+1. **Prepare binary:**
+   Build on Windows (`go build -trimpath -ldflags="-s -w" -o kira-antigravity.exe .\cmd\kira-antigravity`) or rename `dist/kira-antigravity-windows-amd64.exe` to `kira-antigravity.exe` in a directory on your User `PATH`.
+2. **Install & start background gateway:**
+   ```powershell
+   kira-antigravity.exe install
+   kira-antigravity.exe install-plugin
+   kira-antigravity.exe doctor
+   ```
+   - `install` writes `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\kira-antigravity.vbs` (runs hidden without a console window) and launches the gateway immediately.
+3. **Launch Antigravity Desktop via gateway:**
+   - `sync-antigravity` generates `%APPDATA%\kira-antigravity\launch-antigravity.cmd`, which automatically checks:
+     - `%LOCALAPPDATA%\Programs\Antigravity\Antigravity.exe`
+     - `%LOCALAPPDATA%\Antigravity\Antigravity.exe`
+     - `%ProgramFiles%\Antigravity\Antigravity.exe`
+   - Create a shortcut to `launch-antigravity.cmd` to start Antigravity Desktop pre-routed through `http://127.0.0.1:24181` without altering global system environment variables.
+
+---
+
+## Clean Uninstall
+
+```bash
+# Remove background service, desktop hooks, and BYOM entries in settings.json:
+kira-antigravity uninstall
+
+# Also purge vault config, telemetry metrics, and the installed plugin:
+kira-antigravity uninstall --purge
+```
+
+> **macOS:** `uninstall` verifies the unload before deleting anything. It runs `launchctl bootout` / `launchctl unload` and then checks with `launchctl print` that the job is really gone. If the job is still loaded, or the launchd domain is unreachable (e.g. no GUI session) so the state cannot be verified, the plist is **kept** and uninstall returns an error naming the plist path — it does not report success. The plist is removed only once the unload is confirmed. If a job is still loaded, remove it by label: `launchctl bootout gui/$(id -u)/vn.kiraai.antigravity`. See [TROUBLESHOOTING_MACOS.md](TROUBLESHOOTING_MACOS.md).
+
+> Uninstall strips only the kira-antigravity marker blocks and owned JSON entries from your settings and RC files, and keeps the one-time `.kira-antigravity.bak` backups beside each modified file so you can inspect the pre-install state.

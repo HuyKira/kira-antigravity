@@ -1,0 +1,7 @@
+{
+  "name": "kira-antigravity",
+  "version": "1.0.0",
+  "description": "Kira AI models inside Google Antigravity: paste your Kira API key, load the text models, test them, and pick what the model picker shows.",
+  "logo": "assets/logo.png",
+  "mcpConfig": "./mcp_config.json"
+}

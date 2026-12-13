@@ -1,0 +1,27 @@
+# Compiled binaries & cross-build artifacts
+/kira-antigravity
+/kira-antigravity.exe
+/bin/
+/dist/
+*.exe
+*.out
+*.test
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Runtime backups, temp files, local vaults
+*.bak
+*.tmp
+*.bad
+config.json
+metrics.json
+env.sh
+launch-antigravity.cmd
