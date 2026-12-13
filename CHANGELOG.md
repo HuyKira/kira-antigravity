@@ -2,7 +2,7 @@
 
 ## 1.0.0 — Initial public release
 
-**Kira AI models inside Google Antigravity** (Desktop App, IDE, and CLI `agy`).
+**Kira AI models inside Google Antigravity** (Desktop App, IDE, and CLI).
 
 ### Added
 

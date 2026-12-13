@@ -5,7 +5,7 @@
 <h1 align="center">kira-antigravity</h1>
 
 <p align="center">
-  <strong>Use Kira AI models inside Google Antigravity (Desktop App, IDE, and CLI <code>agy</code>)</strong>
+  <strong>Use Kira AI models inside Google Antigravity (Desktop App, IDE, and CLI)</strong>
 </p>
 
 <p align="center">

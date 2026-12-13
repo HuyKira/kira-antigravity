@@ -5,7 +5,7 @@
 <h1 align="center">kira-antigravity</h1>
 
 <p align="center">
-  <strong>Đưa các model của Kira AI vào Google Antigravity (Desktop App, IDE và CLI <code>agy</code>)</strong>
+  <strong>Đưa các model của Kira AI vào Google Antigravity (Desktop App, IDE và CLI)</strong>
 </p>
 
 <p align="center">
