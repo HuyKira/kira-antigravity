@@ -427,6 +427,40 @@
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
   .toast.err { background: var(--k-danger); color: #fff; }
 
+  .notice-banner {
+    display: none;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    background: rgba(245, 158, 11, 0.12);
+    color: var(--k-fg);
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .notice-banner.show { display: block; }
+  .notice-title {
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--k-fg);
+  }
+  .notice-body {
+    color: var(--k-fg-muted);
+    margin: 0;
+  }
+  .notice-cmd {
+    display: block;
+    margin-top: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: var(--k-surface-2);
+    border: 1px solid var(--k-border);
+    color: var(--k-fg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    word-break: break-all;
+    user-select: all;
+  }
+
   @media (max-width: 640px) {
     .list-head { display: none; }
     .model-row { grid-template-columns: 34px minmax(0, 1fr) auto; row-gap: 6px; }
@@ -453,6 +487,12 @@
 </header>
 
 <main>
+  <div class="notice-banner" id="win-route-banner" role="status">
+    <div class="notice-title" data-i18n="win.route_title">Windows: open Antigravity via the Kira AI shortcut</div>
+    <p class="notice-body" data-i18n="win.route_body">Antigravity is not routed through the local gateway yet, so Kira models will not appear in the chat picker. Fully quit Antigravity (including the system tray) and open it via the "Antigravity (Kira AI)" shortcut on your Desktop or Start Menu, or run:</p>
+    <code class="notice-cmd" id="win-route-cmd"></code>
+  </div>
+
   <section class="panel">
     <div class="panel-head">
       <span class="panel-title" data-i18n="key.title">API keys</span>
@@ -843,6 +883,7 @@ async function saveKey() {
     $('key-label').value = '';
     $('key-status').textContent = t('key.saved');
     applyKeyPayload(data);
+    checkGateway();
     if (!data.warning) toast(t('key.saved_toast'));
   } catch (err) {
     toast(err.message, true);
@@ -1010,6 +1051,7 @@ function updateCounts() {
   const on = state.models.filter((m) => m.enabled).length;
   $('model-count').textContent = on + ' / ' + state.models.length;
   $('models-count').textContent = String(on);
+  updateWinRouteBanner();
 }
 
 function renderModels() {
@@ -1205,6 +1247,7 @@ async function saveModels() {
     const data = await api('/api/models', { method: 'POST', body: JSON.stringify({ enabled }) });
     state.models = toModelList(data.models);
     renderModels();
+    checkGateway();
     toast(t('models.saved'));
   } catch (err) {
     toast(err.message, true);
@@ -1235,11 +1278,29 @@ async function loadConfig() {
   }
 }
 
+function updateWinRouteBanner() {
+  const banner = $('win-route-banner');
+  if (!banner) return;
+  const hasEnabled = state.models.some((m) => m.enabled);
+  const show = state.os === 'windows' && !state.cloudCodeConnected && hasEnabled;
+  banner.classList.toggle('show', show);
+  if (show) {
+    const cmd = state.winLauncher || '%APPDATA%\\kira-antigravity\\launch-antigravity.cmd';
+    $('win-route-cmd').textContent = cmd;
+  }
+}
+
 async function checkGateway() {
   try {
-    await api('/api/overview');
+    const ov = await api('/api/overview');
     $('gw-dot').className = 'dot online';
     $('gw-text').textContent = t('gateway.online');
+    if (ov) {
+      state.os = ov.os || '';
+      state.cloudCodeConnected = Boolean(ov.cloudCodeConnected);
+      state.winLauncher = (ov.antigravity && ov.antigravity.desktopHook && ov.antigravity.desktopHook.envFile) || '';
+      updateWinRouteBanner();
+    }
   } catch (_) {
     $('gw-dot').className = 'dot offline';
     $('gw-text').textContent = t('gateway.offline');

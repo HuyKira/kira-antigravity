@@ -49,5 +49,7 @@
   "models.thinking_reset": "Mặc định 4 mức",
   "models.thinking_saved": "Đã lưu cấu hình thinking effort.",
   "models.thinking_title": "Thinking effort",
-  "models.title": "Models"
+  "models.title": "Models",
+  "win.route_body": "Antigravity chưa đi qua gateway cục bộ nên các model Kira sẽ chưa hiện trong danh sách chọn chat. Hãy thoát hẳn Antigravity (kể cả dưới khay hệ thống) rồi mở lại bằng shortcut \"Antigravity (Kira AI)\" trên Desktop/Start Menu, hoặc chạy:",
+  "win.route_title": "Windows: hãy mở Antigravity bằng shortcut Kira AI"
 }

@@ -49,5 +49,7 @@
   "models.thinking_reset": "Reset 4 defaults",
   "models.thinking_saved": "Thinking effort saved.",
   "models.thinking_title": "Thinking effort",
-  "models.title": "Models"
+  "models.title": "Models",
+  "win.route_body": "Antigravity is not routed through the local gateway yet, so Kira models will not appear in the chat picker. Fully quit Antigravity (including the system tray) and open it via the \"Antigravity (Kira AI)\" shortcut on your Desktop or Start Menu, or run:",
+  "win.route_title": "Windows: open Antigravity via the Kira AI shortcut"
 }

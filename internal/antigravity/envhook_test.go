@@ -305,6 +305,57 @@ func TestWindowsLaunchScriptCRLFAndASCII(t *testing.T) {
 	if !strings.HasSuffix(script, ")\r\n") {
 		t.Fatalf("launch script should end with CRLF:\n%q", script)
 	}
+	for _, want := range []string{
+		`ANTIGRAVITY_EXE`,
+		`--restart`,
+		`Programs\Google\Antigravity\Antigravity.exe`,
+		`where Antigravity.exe`,
+	} {
+		if !strings.Contains(script, want) {
+			t.Fatalf("launch script missing %q:\n%s", want, script)
+		}
+	}
+}
+
+func TestWindowsLaunchAndShortcutVBS(t *testing.T) {
+	vbs := windowsLaunchVBS("http://127.0.0.1:24181")
+	if strings.Contains(strings.ReplaceAll(vbs, "\r\n", ""), "\n") {
+		t.Fatalf("launch VBS has bare LF line endings")
+	}
+	for _, want := range []string{
+		`baseURL = "http://127.0.0.1:24181"`,
+		`env("CLOUD_CODE_URL") = baseURL`,
+		`env("GOOGLE_GEMINI_BASE_URL") = baseURL`,
+		`env("AICODE_ENDPOINT_URL") = baseURL`,
+		`env("GEMINI_API_KEY") = "kira-antigravity-local"`,
+		`cloudCodeConnected`,
+		`taskkill /IM Antigravity.exe /F`,
+	} {
+		if !strings.Contains(vbs, want) {
+			t.Fatalf("launch VBS missing %q", want)
+		}
+	}
+
+	createSC := windowsShortcutVBS(`C:\Users\dev\AppData\Roaming\kira-antigravity\launch-antigravity.vbs`, false)
+	if strings.Contains(strings.ReplaceAll(createSC, "\r\n", ""), "\n") {
+		t.Fatalf("create shortcut VBS has bare LF line endings")
+	}
+	for _, want := range []string{
+		`Antigravity (Kira AI).lnk`,
+		`wscript.exe`,
+		`launch-antigravity.vbs`,
+		`SpecialFolders("Desktop")`,
+		`SpecialFolders("Programs")`,
+	} {
+		if !strings.Contains(createSC, want) {
+			t.Fatalf("create shortcut VBS missing %q", want)
+		}
+	}
+
+	removeSC := windowsShortcutVBS("", true)
+	if !strings.Contains(removeSC, `fso.DeleteFile`) || !strings.Contains(removeSC, `Antigravity (Kira AI).lnk`) {
+		t.Fatalf("remove shortcut VBS unexpected:\n%s", removeSC)
+	}
 }
 
 // --- real-shell coverage: zsh RC delivery, ZDOTDIR, space-in-path ---

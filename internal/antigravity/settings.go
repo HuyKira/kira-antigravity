@@ -623,7 +623,11 @@ func desktopHookApplyPaths() []string {
 	if envPath, err := envScriptPath(); err == nil {
 		add(envPath)
 	}
-	if runtime.GOOS != "windows" {
+	if runtime.GOOS == "windows" {
+		if vbsPath, err := windowsLaunchVBSPath(); err == nil {
+			add(vbsPath)
+		}
+	} else {
 		for _, rc := range detectShellRCFiles() {
 			add(rc)
 		}

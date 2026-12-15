@@ -45,7 +45,8 @@ type cloudCodeClient struct {
 
 	// Latest ordinary fetchAvailableModels snapshot; role flags use
 	// config-only collision planning before the first snapshot is available.
-	catalogSnap catalogSnapshot
+	catalogSnap     catalogSnapshot
+	lastCloudCodeAt time.Time
 }
 
 type catalogSnapshot struct {
@@ -80,7 +81,20 @@ func (c *cloudCodeClient) setCatalogSnapshot(snap catalogSnapshot) {
 		usedSlots:    cloneCatalogKeys(snap.usedSlots),
 		useGrouped:   snap.useGrouped,
 	}
+	c.lastCloudCodeAt = time.Now().UTC()
 	c.mu.Unlock()
+}
+
+func (c *cloudCodeClient) markCloudCodeSeen() {
+	c.mu.Lock()
+	c.lastCloudCodeAt = time.Now().UTC()
+	c.mu.Unlock()
+}
+
+func (c *cloudCodeClient) hasSeenCloudCode() bool {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return !c.lastCloudCodeAt.IsZero()
 }
 
 func (c *cloudCodeClient) getCatalogSnapshot() catalogSnapshot {
@@ -229,6 +243,7 @@ func sanitizeCloudCodeValue(value any) bool {
 }
 
 func (s *Server) handleCloudCode(w http.ResponseWriter, r *http.Request) {
+	s.cloudCode.markCloudCodeSeen()
 	upstreams := s.cloudCode.upstreams()
 	if r.Method == http.MethodPost {
 		switch r.URL.Path {

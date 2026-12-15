@@ -81,6 +81,8 @@ kira-antigravity install    # installs background service + Antigravity sync
 4. Click **Edit** on any model to customize its thinking effort levels (e.g. `low, high, max`), or **Test** to verify live latency.
 5. Restart Antigravity (or run **Developer: Reload Window** in Antigravity IDE) to refresh the chat model picker.
 
+> **Windows (Antigravity Desktop App 2.0):** Windows apps do not load Unix shell hooks, so opening the regular Antigravity icon bypasses the local gateway. After saving your models, **fully quit Antigravity** (including the system tray) and launch it from the **Antigravity (Kira AI)** shortcut created on your Desktop / Start Menu (or run `%APPDATA%\kira-antigravity\launch-antigravity.cmd`).
+
 ### Option 2 — Via CLI
 
 ```bash

@@ -137,7 +137,7 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Get-ChildItem -Path $BinDir -Filter "kira-antigravity.exe.old*" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 
-Write-Host "==> Installing BYOM Studio plugin..."
+Write-Host "==> Installing Kira Studio plugin..."
 & $BinPath install-plugin
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
@@ -146,6 +146,7 @@ Write-Host "==> Running diagnostics..."
 
 Write-Host ""
 Write-Host "Ready!"
-Write-Host "  1. Open Antigravity (App 2.0 or IDE) -> BYOM Studio sidecar"
-Write-Host "  2. Pick a provider preset, click Detect Local (Ollama/LM Studio), or Sign in with ChatGPT."
-Write-Host "  3. Save & Apply and restart Antigravity once - your models appear in the picker, Orchestrator, and Executor."
+Write-Host "  1. Open Antigravity -> Kira AI sidecar (or http://127.0.0.1:24181/studio)"
+Write-Host "  2. Paste your Kira AI API key, toggle the models you want, and click Save models."
+Write-Host "  3. IMPORTANT on Windows: fully quit Antigravity (including the system tray), then open it via"
+Write-Host "     the 'Antigravity (Kira AI)' shortcut on your Desktop/Start Menu (or %APPDATA%\kira-antigravity\launch-antigravity.cmd)."

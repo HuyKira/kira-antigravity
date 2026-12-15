@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -280,6 +281,37 @@ func TestConfigEndpointNeverExposesRawKey(t *testing.T) {
 	}
 	if strings.Contains(rec.Body.String(), "sk-test") {
 		t.Fatalf("config response leaked the API key: %s", rec.Body.String())
+	}
+}
+
+func TestOverviewReportsOSAndCloudCodeConnected(t *testing.T) {
+	srv, _, _ := newKiraTestServer(t, "https://kiraai.vn/api/v1", "kira-3.5-pro")
+
+	readOverview := func() map[string]any {
+		rec := httptest.NewRecorder()
+		srv.Handler().ServeHTTP(rec, adminRequest(http.MethodGet, "/api/v1/overview", nil))
+		if rec.Code != http.StatusOK {
+			t.Fatalf("overview status=%d body=%s", rec.Code, rec.Body.String())
+		}
+		var out map[string]any
+		if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
+			t.Fatalf("unmarshal overview: %v", err)
+		}
+		return out
+	}
+
+	ov := readOverview()
+	if ov["os"] != runtime.GOOS {
+		t.Fatalf("overview os = %v, want %q", ov["os"], runtime.GOOS)
+	}
+	if connected, _ := ov["cloudCodeConnected"].(bool); connected {
+		t.Fatalf("expected cloudCodeConnected=false before Cloud Code traffic")
+	}
+
+	srv.cloudCode.markCloudCodeSeen()
+	ov = readOverview()
+	if connected, _ := ov["cloudCodeConnected"].(bool); !connected {
+		t.Fatalf("expected cloudCodeConnected=true after Cloud Code traffic")
 	}
 }
 

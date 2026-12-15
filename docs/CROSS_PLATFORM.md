@@ -92,11 +92,12 @@
    ```
    - `install` writes `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\kira-antigravity.vbs` (runs hidden without a console window) and launches the gateway immediately.
 3. **Launch Antigravity Desktop via gateway:**
-   - `sync-antigravity` generates `%APPDATA%\kira-antigravity\launch-antigravity.cmd`, which automatically checks:
-     - `%LOCALAPPDATA%\Programs\Antigravity\Antigravity.exe`
-     - `%LOCALAPPDATA%\Antigravity\Antigravity.exe`
-     - `%ProgramFiles%\Antigravity\Antigravity.exe`
-   - Create a shortcut to `launch-antigravity.cmd` to start Antigravity Desktop pre-routed through `http://127.0.0.1:24181` without altering global system environment variables.
+   - Saving your Kira API key / models runs `sync-antigravity`, which generates:
+     - `%APPDATA%\kira-antigravity\launch-antigravity.cmd` (CLI launcher, supports `--restart`)
+     - `%APPDATA%\kira-antigravity\launch-antigravity.vbs` (silent launcher with zero console flash)
+     - **Antigravity (Kira AI)** shortcuts on your **Desktop** and **Start Menu**
+   - The launcher automatically searches standard install directories (`%LOCALAPPDATA%\Programs\Antigravity`, `%LOCALAPPDATA%\Programs\Google\Antigravity`, `%LOCALAPPDATA%\Antigravity`, `%ProgramFiles%\Antigravity`, `%ProgramFiles%\Google\Antigravity`), existing `Antigravity.lnk` shortcuts, `PATH`, or `%ANTIGRAVITY_EXE%`.
+   - **Important:** Always fully quit Antigravity (including the system tray) before launching via **Antigravity (Kira AI)** — if an unrouted Antigravity instance is already running, the silent launcher will offer to close and relaunch it automatically.
 
 ---
 

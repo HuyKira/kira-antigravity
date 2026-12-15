@@ -81,6 +81,8 @@ kira-antigravity install    # cài background service + đồng bộ Antigravity
 4. Bấm **Edit** trên từng model nếu muốn tùy chỉnh mức thinking effort (ví dụ `low, high, max`), hoặc bấm **Test** để kiểm tra kết nối.
 5. Khởi động lại Antigravity (hoặc chạy **Developer: Reload Window** trên Antigravity IDE) để cập nhật danh sách model trong khung chat.
 
+> **Lưu ý trên Windows (Antigravity Desktop App 2.0):** Ứng dụng Desktop trên Windows không nạp shell hook như macOS/Linux, nên mở bằng biểu tượng Antigravity thông thường sẽ bỏ qua gateway cục bộ. Sau khi lưu model, hãy **thoát hẳn Antigravity** (kể cả biểu tượng dưới khay hệ thống) rồi mở lại bằng shortcut **Antigravity (Kira AI)** được tạo sẵn trên Desktop / Start Menu (hoặc chạy `%APPDATA%\kira-antigravity\launch-antigravity.cmd`).
+
 ### Cách 2 — Dùng CLI
 
 ```bash

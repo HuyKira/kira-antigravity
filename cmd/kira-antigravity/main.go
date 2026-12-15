@@ -282,6 +282,9 @@ func cmdSyncAntigravity(args []string) error {
 	if st.Hub.SettingsExists {
 		fmt.Printf("Antigravity IDE hub: %d models in %s\n", len(st.Hub.SyncedKeys), st.Hub.SettingsPath)
 	}
+	if runtime.GOOS == "windows" && st.DesktopHook.Installed {
+		fmt.Printf("Windows Desktop launcher: open Antigravity via the \"Antigravity (Kira AI)\" shortcut on Desktop/Start Menu (or %s)\n", st.DesktopHook.EnvFile)
+	}
 	return nil
 }
 
@@ -580,6 +583,13 @@ func cmdDoctor(args []string) error {
 		}
 	} else {
 		fmt.Println("[Antigravity IDE]  - Not detected (App 2.0 / CLI integration only)")
+	}
+	if runtime.GOOS == "windows" {
+		if st.DesktopHook.Installed {
+			fmt.Printf("[Windows Launcher] ✓ %s (use \"Antigravity (Kira AI)\" shortcut on Desktop/Start Menu)\n", st.DesktopHook.EnvFile)
+		} else {
+			fmt.Println("[Windows Launcher] - Not generated yet (add your Kira API key and enable models first)")
+		}
 	}
 	for _, line := range trustStoreLines(trust) {
 		fmt.Println(line)

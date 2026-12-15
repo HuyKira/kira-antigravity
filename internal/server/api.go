@@ -121,18 +121,20 @@ func (s *Server) handleOverview(w http.ResponseWriter, _ *http.Request) {
 	}
 
 	writeJSON(w, http.StatusOK, map[string]any{
-		"version":     version.Version,
-		"uptimeSec":   int64(time.Since(s.startedAt).Seconds()),
-		"endpoint":    antigravity.EndpointBase(cfg),
-		"configPath":  s.store.Path(),
-		"inFlight":    s.guard.InFlight(),
-		"health":      s.guard.Snapshot(providerIDs),
-		"models":      models,
-		"routing":     cfg.Routing,
-		"guardrails":  cfg.Guardrails,
-		"antigravity": antigravity.GetSyncStatus(cfg),
-		"summary":     s.telemetry.Summary(60),
-		"update":      s.updateInfo(),
+		"version":            version.Version,
+		"os":                 runtime.GOOS,
+		"cloudCodeConnected": s.cloudCode.hasSeenCloudCode(),
+		"uptimeSec":          int64(time.Since(s.startedAt).Seconds()),
+		"endpoint":           antigravity.EndpointBase(cfg),
+		"configPath":         s.store.Path(),
+		"inFlight":           s.guard.InFlight(),
+		"health":             s.guard.Snapshot(providerIDs),
+		"models":             models,
+		"routing":            cfg.Routing,
+		"guardrails":         cfg.Guardrails,
+		"antigravity":        antigravity.GetSyncStatus(cfg),
+		"summary":            s.telemetry.Summary(60),
+		"update":             s.updateInfo(),
 	})
 }
 

@@ -38,7 +38,7 @@ if (-not ($UserPath -split ";" | Where-Object { $_ -eq $BinDir })) {
 Write-Host "==> Installing Startup launcher & Antigravity integration..."
 & $BinPath install --sync
 
-Write-Host "==> Installing Antigravity plugin (BYOM Studio, MCP, Hooks)..."
+Write-Host "==> Installing Antigravity plugin (Kira Studio, MCP, Hooks)..."
 & $BinPath install-plugin --source (Join-Path $RepoDir "plugin")
 
 Write-Host "==> Running diagnostics..."
@@ -46,5 +46,7 @@ Write-Host "==> Running diagnostics..."
 
 Write-Host ""
 Write-Host "Ready!"
-Write-Host "  1. Open Antigravity IDE -> right pane -> BYOM Studio"
-Write-Host "  2. Add a provider, paste your Base URL & API key, pick or fetch models, and click Save & Apply."
+Write-Host "  1. Open Antigravity -> Kira AI sidecar (or http://127.0.0.1:24181/studio)"
+Write-Host "  2. Paste your Kira AI API key, toggle the models you want, and click Save models."
+Write-Host "  3. IMPORTANT on Windows: fully quit Antigravity (including the system tray), then open it via"
+Write-Host "     the 'Antigravity (Kira AI)' shortcut on your Desktop/Start Menu (or %APPDATA%\kira-antigravity\launch-antigravity.cmd)."
