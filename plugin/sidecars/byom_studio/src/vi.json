@@ -26,6 +26,7 @@
   "models.col_model": "Model",
   "models.col_out": "Ra tối đa",
   "models.desc": "Context và max out lấy trực tiếp từ API Kira. Bật những model bạn muốn dùng trong Antigravity.",
+  "models.disable_all": "Tắt tất cả",
   "models.edit": "Chỉnh sửa",
   "models.empty": "Chưa có model — hãy lưu API key trước.",
   "models.enable_all": "Bật tất cả",

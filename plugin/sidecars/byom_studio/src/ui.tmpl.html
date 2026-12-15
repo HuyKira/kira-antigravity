@@ -228,7 +228,7 @@
   /* ---------- models ---------- */
   .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .search {
-    flex: none; width: 190px; padding: 7px 11px;
+    flex: none; width: 165px; padding: 7px 11px;
     color: var(--k-fg); background: var(--k-surface-2);
     border: 1px solid var(--k-line); border-radius: 999px; outline: none;
     transition: border-color .15s, box-shadow .15s;
@@ -484,6 +484,7 @@
         <input class="search" type="search" id="search" placeholder="Search models" data-i18n-placeholder="models.search" aria-label="Search models" />
         <button class="btn ghost" type="button" id="btn-refresh" data-i18n="models.refresh">Refresh</button>
         <button class="btn ghost" type="button" id="btn-all" data-i18n="models.enable_all">Enable all</button>
+        <button class="btn ghost" type="button" id="btn-none" data-i18n="models.disable_all">Disable all</button>
         <button class="btn primary" type="button" id="btn-save-models" data-i18n="models.save">Save models</button>
       </div>
     </div>
@@ -1251,6 +1252,10 @@ $('btn-refresh').addEventListener('click', refreshCatalog);
 $('btn-save-models').addEventListener('click', saveModels);
 $('btn-all').addEventListener('click', () => {
   state.models.forEach((m) => { m.enabled = true; });
+  renderModels();
+});
+$('btn-none').addEventListener('click', () => {
+  state.models.forEach((m) => { m.enabled = false; });
   renderModels();
 });
 $('search').addEventListener('input', renderModels);

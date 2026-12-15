@@ -26,6 +26,7 @@
   "models.col_model": "Model",
   "models.col_out": "Max out",
   "models.desc": "Context window and max output come straight from the Kira API. Toggle the models you want in Antigravity.",
+  "models.disable_all": "Disable all",
   "models.edit": "Edit",
   "models.empty": "No models yet — save your API key first.",
   "models.enable_all": "Enable all",
